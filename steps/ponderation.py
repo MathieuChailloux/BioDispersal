@@ -37,8 +37,8 @@ ponderation_fields = ["mode","friction","ponderation","intervals","out_layer"]
 
 pond_ival_fields = ["low_bound","up_bound","pond_value"]
 
-float_re="\d+(?:\.\d+)?"
-ival_re = "\(\[(" + float_re + "),(" + float_re + ")\],(" + float_re + ")\)"
+float_re=r"\d+(?:\.\d+)?"
+ival_re = r"\(\[(" + float_re + r"),(" + float_re + r")\],(" + float_re + r")\)"
 
 class PondIvalItem(abstract_model.DictItem):
 

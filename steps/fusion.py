@@ -31,15 +31,7 @@ from qgis.core import Qgis, QgsProject
 from qgis.PyQt.QtCore import QModelIndex, pyqtSlot
 from qgis.PyQt.QtGui import QIcon
 
-# from ..qgis_lib_mc.qt_compatibility import *
-from ..qgis_lib_mc import (
-    utils,
-    qgsUtils,
-    xmlUtils,
-    qgsTreatments,
-    abstract_model,
-    feedbacks,
-    config_parsing)
+from ..qgis_lib_mc import utils, qgsUtils, xmlUtils, qgsTreatments, abstract_model, feedbacks, config_parsing
 from . import params, subnetworks, groups
 
 fusion_fields = ["name","descr"]
@@ -172,7 +164,7 @@ class FusionModel(abstract_model.AbstractGroupModel):
             out_path = self.bdModel.stModel.getMergedPath(st_item.getName())
             qgsUtils.removeLayerFromPath(out_path)
             qgsUtils.removeRaster(out_path)
-            qgsTreatments.applyMergeRaster(grp_args,out_path,out_type=Qgis.Int16,
+            qgsTreatments.applyMergeRaster(grp_args,out_path,out_type=Qgis.DataType.Int16,
                 context=context,feedback=step_feedback)
             qgsUtils.loadRasterLayer(out_path,loadProject=True)
             curr_step += 1
