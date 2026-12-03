@@ -50,7 +50,10 @@ from qgis.core import (Qgis,
                        QgsProcessingParameterFile)
 
 import processing
-from processing.algs.gdal.rasterize import rasterize
+try:
+    from processing.algs.gdal.rasterize import rasterize  # Qgis 4.x
+except ImportError:
+    from gdalprovider.rasterize import rasterize  # QGIS 4.4+
 
 from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
     

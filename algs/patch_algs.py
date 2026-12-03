@@ -65,7 +65,10 @@ from qgis.core import (Qgis,
                        QgsProcessingParameterFile)
 
 import processing
-from processing.algs.gdal.rasterize import rasterize
+try:
+    from processing.algs.gdal.rasterize import rasterize  # Qgis 4.x
+except ImportError:
+    from gdalprovider.rasterize import rasterize  # QGIS 4.4+
 
 from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
 
@@ -102,7 +105,7 @@ class DistanceToBorderVector(PatchAlgorithm):
         self.addParameter(QgsProcessingParameterMapLayer(
             self.INPUT,
             "Input landuse layer",
-            types=[Qgis.Polygon]))
+            types=[Qgis.ProcessingSourceType.VectorPolygon]))
         self.addParameter(QgsProcessingParameterExtent(
             self.EXTENT,
             "Output extent"))
@@ -110,7 +113,7 @@ class DistanceToBorderVector(PatchAlgorithm):
             self.RESOLUTION,
             "Output resolution",
             defaultValue=10.0,
-            type=QgsProcessingParameterNumber.Double))
+            type=Qgis.ProcessingNumberParameterType.Double))
         self.addParameter(QgsProcessingParameterRasterDestination(
             self.OUTPUT,
             self.tr("Output layer")))
@@ -128,7 +131,7 @@ class DistanceToBorderVector(PatchAlgorithm):
         qgsTreatments.convertGeomType(input,2,border_path,context,feedback)
         border_raster_path = self.mkTmpPath('borders.tif')
         qgsTreatments.applyRasterization(border_path,border_raster_path,
-            extent,resolution,burn_val=1,out_type=Qgis.Byte,
+            extent,resolution,burn_val=1,out_type=Qgis.DataType.Byte,
             context=context,feedback=feedback)
 
    
@@ -398,7 +401,7 @@ class ExtractPatchesR(PatchAlgorithm):
             QgsProcessingParameterNumber (
                 self.SURFACE,
                 description=self.tr('Patch minimum surface (square meters)'),
-                type=QgsProcessingParameterNumber.Double,
+                type=Qgis.ProcessingNumberParameterType.Double,
                 optional=True))
         self.addParameter(
             QgsProcessingParameterRasterDestination(

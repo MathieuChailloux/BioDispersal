@@ -65,7 +65,10 @@ from qgis.core import (Qgis,
                        QgsProcessingParameterFile)
 
 import processing
-from processing.algs.gdal.rasterize import rasterize
+try:
+    from processing.algs.gdal.rasterize import rasterize  # Qgis 4.x
+except ImportError:
+    from gdalprovider.rasterize import rasterize  # QGIS 4.4+
 
 from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
 
@@ -183,7 +186,7 @@ class SlidingWindowCircle(SlidingWindowAlgorithm):
             QgsProcessingParameterNumber(
                 self.WINDOW_SIZE,
                 description = self.tr('Window size (pixels)'),
-                type=QgsProcessingParameterNumber.Integer,
+                type=Qgis.ProcessingNumberParameterType.Integer,
                 defaultValue=5))
         # self.addParameter(
             # QgsProcessingParameterEnum(
@@ -201,14 +204,14 @@ class SlidingWindowCircle(SlidingWindowAlgorithm):
                 QgsProcessingParameterNumber(
                     self.CLASS,
                     description = self.tr('Class'),
-                    type=QgsProcessingParameterNumber.Integer,
+                    type=Qgis.ProcessingNumberParameterType.Integer,
                     optional=True))
         if quantParam:
             self.addParameter(
                 QgsProcessingParameterNumber(
                     self.QUANTILE,
                     description = self.tr('Percentile'),
-                    type=QgsProcessingParameterNumber.Double,
+                    type=Qgis.ProcessingNumberParameterType.Double,
                     defaultValue=self.defaultQuant))
         self.addParameter(
             QgsProcessingParameterBoolean(
@@ -247,7 +250,7 @@ class SlidingWindowCircle(SlidingWindowAlgorithm):
         redistribValueParam = QgsProcessingParameterNumber(
             self.REDISTRIB_VAL,
             description = self.tr('Redistribution value'),
-            type=QgsProcessingParameterNumber.Double,
+            type=Qgis.ProcessingNumberParameterType.Double,
             defaultValue=1.0)
         self.addAdvancedParam(redistribValueParam)
     def addAgrFuncParam(self):
@@ -850,7 +853,7 @@ class ConnectivityIndexHabPatch(ConnectivityIndexGroup):
         exponentParam = QgsProcessingParameterNumber(
             self.EXPONENT,
             description = self.tr('Patch size exponent'),
-            type=QgsProcessingParameterNumber.Integer,
+            type=Qgis.ProcessingNumberParameterType.Integer,
             defaultValue=2)
         self.addAdvancedParam(exponentParam)
         super().addAdvancedParams()

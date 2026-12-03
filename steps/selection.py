@@ -22,6 +22,7 @@
  ***************************************************************************/
 """
 
+from qgis.PyQt.QtCore import Qt
 from qgis.core import (Qgis,
                        QgsMapLayerProxyModel,
                        QgsCoordinateTransform,
@@ -31,17 +32,11 @@ from qgis.core import (Qgis,
                        QgsFeature,
                        QgsFeatureRequest,
                        QgsExpression)
-from qgis.PyQt.QtCore import (Qt, QVariant)
+from qgis.PyQt.QtCore import QVariant
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QHeaderView
 
-from ..qgis_lib_mc.qt_compatibility import *
-from ..qgis_lib_mc import (
-    utils,
-    qgsUtils,
-    qgsTreatments,
-    abstract_model,
-    feedbacks)
+from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, abstract_model, feedbacks
 from ..algs import BioDispersal_steps_algs as BSA
 from ..algs import aux_algs
 from . import params, classes, groups
@@ -209,7 +204,7 @@ class SelectionModel(abstract_model.DictModel):
             # Boundaries mode = 2 to build reclassify intervals with one single value : [input_val,input_val].
             # Input values not covered by 'matrix' are reclassified to nodata.
             qgsTreatments.applyReclassifyByTable(input,matrix,to_warp,
-                                                 out_type = Qgis.Int16,
+                                                 out_type = Qgis.DataType.Int16,
                                                  boundaries_mode=2,nodata_missing=True,
                                                  context=context,feedback=step_feedback)
         elif mode == rresample:
@@ -224,7 +219,7 @@ class SelectionModel(abstract_model.DictModel):
             # Output type set to Int16.
             qgsTreatments.applyWarpReproject(to_warp,out_path,resampling_mode,crs.authid(),
                                              extent=extent,extent_crs=crs,resolution=resolution,
-                                             out_type=Qgis.Int16,
+                                             out_type=Qgis.DataType.Int16,
                                              overwrite=True,context=context,feedback=step_feedback)
             qgsUtils.removeRaster(to_warp)
         else:
@@ -278,7 +273,7 @@ class SelectionModel(abstract_model.DictModel):
                 crs, extent, resolution = self.bdModel.getRasterParams()
                 aux_algs.applyRasterizationFixAllTouch(
                     grp_vector_path,grp_raster_path,extent,resolution,
-                    field="Code",out_type=Qgis.Int16,all_touch=True,
+                    field="Code",out_type=Qgis.DataType.Int16,all_touch=True,
                     context=context,feedback=step_feedback)
             self.bdModel.paramsModel.normalizeRaster(grp_raster_path,
                 out_path=out_path,context=context,feedback=step_feedback)
@@ -325,7 +320,7 @@ class SelectionConnector(abstract_model.AbstractConnector):
         header = self.dlg.selectionView.horizontalHeader()     
         self.activateVectorMode()
         self.activateFieldMode()
-        #header.setSectionResizeMode(1, QHeaderView.Stretch)
+        #header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         
     def applyItems(self):
         if self.onlySelection:

@@ -31,18 +31,8 @@ from qgis.PyQt.QtWidgets import QFileDialog
 from qgis.core import Qgis
 from qgis.gui import QgsFileWidget
 
-from ..qgis_lib_mc.qt_compatibility import *
-from ..qgis_lib_mc import (
-    utils,
-    qgsUtils,
-    qgsTreatments,
-    feedbacks,
-    styles)
-from ..qgis_lib_mc.abstract_model import (
-    DictItem,
-    ExtensiveTableModel,
-    AbstractConnector,
-    ComboDelegate)
+from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
+from ..qgis_lib_mc.abstract_model import DictItem, ExtensiveTableModel, AbstractConnector, ComboDelegate
 
 from . import params, subnetworks, classes
 # from .classes import ClassItem
@@ -83,9 +73,9 @@ class FrictionModel(ExtensiveTableModel):
         
     def flags(self, index):
         if index.column() in [0,1]:
-            flags = ITEM_IS_SELECTABLE | ITEM_IS_ENABLED
+            flags = Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled
         else:
-            flags = ITEM_IS_SELECTABLE | ITEM_IS_ENABLED | ITEM_IS_EDITABLE
+            flags = Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsEditable
         return flags
         
     # Creates FrictionItem from ClassItem
@@ -156,7 +146,7 @@ class FrictionModel(ExtensiveTableModel):
             qgsUtils.removeRaster(out_path)
             self.checkInVals(in_path)
             qgsTreatments.applyReclassifyByTable(in_path,matrix,out_path,
-                out_type=Qgis.Float32,boundaries_mode=2,
+                out_type=Qgis.DataType.Float32,boundaries_mode=2,
                 context=context,feedback=step_feedback)
             loaded_layer = qgsUtils.loadRasterLayer(out_path,loadProject=True)
             styles.setRendererPalettedGnYlRd(loaded_layer)

@@ -3,7 +3,7 @@
 
 # Overview
 
-*BioDispersal* is a QGIS 3 plugin.
+*BioDispersal* is a Qgis 4 plugin.
 
 Its purpose is to compute ecological continuities based on environments permeability 
 and animals potential dispersal areas.
@@ -31,7 +31,7 @@ on mission for the [*French ecological network resource center*](http://www.tram
 
 # Installation
 
-*BioDispersal* requires QGIS 3.4 (or superior version) and GRASS.
+*BioDispersal* requires Qgis 4.4 (or superior version) and GRASS.
 
 Go to plugins menu, *Install/manage plugins*, type *BioDispersal* and click on *Install* button. A dear icon should appear. Otherwise, it is available in plugins menu.
 

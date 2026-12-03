@@ -28,7 +28,6 @@ from qgis.PyQt.QtCore import Qt, QVariant, QAbstractTableModel, QModelIndex, pyq
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QHeaderView
 
-from ..qgis_lib_mc.qt_compatibility import *
 from ..qgis_lib_mc import utils, abstract_model
 from . import params
 
@@ -170,9 +169,9 @@ class STModel(abstract_model.DictModel):
             
     def flags(self, index):
         if index.column() == 0:
-            flags = ITEM_IS_SELECTABLE | ITEM_IS_ENABLED
+            flags = Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled
         else:
-            flags = ITEM_IS_SELECTABLE | ITEM_IS_ENABLED | ITEM_IS_EDITABLE
+            flags = Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsEditable
         return flags
         
 class STConnector(abstract_model.AbstractConnector):

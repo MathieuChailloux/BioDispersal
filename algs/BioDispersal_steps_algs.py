@@ -24,7 +24,7 @@
 
 import os
     
-from qgis.PyQt.QtCore import QCoreApplication, QVariant
+from qgis.PyQt.QtCore import QMetaType, QCoreApplication, QVariant
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import (Qgis,
                        QgsFields,
@@ -58,7 +58,10 @@ from qgis.core import (Qgis,
                        QgsFeatureSink)
 
 import processing
-from processing.algs.gdal.rasterize import rasterize
+try:
+    from processing.algs.gdal.rasterize import rasterize  # Qgis 4.x
+except ImportError:
+    from gdalprovider.rasterize import rasterize  # QGIS 4.4+
 
 from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
 
@@ -103,7 +106,7 @@ class SelectVExprAlg(SelectionAlgorithm):
             QgsProcessingParameterNumber (
                 self.CODE,
                 description=self.tr('Code'),
-                type=QgsProcessingParameterNumber.Integer))
+                type=Qgis.ProcessingNumberParameterType.Integer))
         self.addParameter(
             QgsProcessingParameterFeatureSink(
                 self.OUTPUT,
@@ -140,9 +143,9 @@ class SelectVExprAlg(SelectionAlgorithm):
             raise QgsProcessingException("Empty result for selection")
         # Prepare output
         out_fields = QgsFields()
-        orig_field = QgsField("Origin", QVariant.String)
-        class_field = QgsField("Class", QVariant.String)
-        code_field = QgsField("Code", QVariant.Int)
+        orig_field = QgsField("Origin", QMetaType.Type.QString)
+        class_field = QgsField("Class", QMetaType.Type.QString)
+        code_field = QgsField("Code", QMetaType.Type.Int)
         out_fields.append(orig_field)
         out_fields.append(class_field)
         out_fields.append(code_field)
@@ -165,7 +168,7 @@ class SelectVExprAlg(SelectionAlgorithm):
             new_f["Class"] = class_name
             new_f["Code"] = code
             new_f.setGeometry(f.geometry())
-            sink.addFeature(new_f,QgsFeatureSink.FastInsert)
+            sink.addFeature(new_f,QgsFeatureSink.Flag.FastInsert)
             curr_step += 1
             feedback.setProgress(int(curr_step * progress_step))
         # Return result
@@ -233,9 +236,9 @@ class SelectVFieldAlg(SelectionAlgorithm):
         grp_name = self.parameterAsString(parameters,self.GROUP,context)
         assoc = self.parameterAsMatrix(parameters,self.ASSOC,context)
         out_fields = QgsFields()
-        orig_field = QgsField("Origin", QVariant.String)
-        class_field = QgsField("Class", QVariant.String)
-        code_field = QgsField("Code", QVariant.Int)
+        orig_field = QgsField("Origin", QMetaType.Type.QString)
+        class_field = QgsField("Class", QMetaType.Type.QString)
+        code_field = QgsField("Code", QMetaType.Type.Int)
         out_fields.append(orig_field)
         out_fields.append(class_field)
         out_fields.append(code_field)
@@ -409,15 +412,15 @@ class WeightingBasics(WeightingAlgorithm):
             # qgsUtils.removeRaster(out_path)
         if operator == 0:
             out = qgsTreatments.applyRasterCalcMin(input,warped_layer,output,
-                                                   nodata_val=nodata_val,out_type=Qgis.Int32,
+                                                   nodata_val=nodata_val,out_type=Qgis.DataType.Int32,
                                                    context=context,feedback=feedback)
         elif operator == 1:
             out = qgsTreatments.applyRasterCalcMax(input,warped_layer,output,
-                                                   nodata_val=nodata_val,out_type=Qgis.Int32,
+                                                   nodata_val=nodata_val,out_type=Qgis.DataType.Int32,
                                                    context=context,feedback=feedback)
         elif operator == 2:
             out = qgsTreatments.applyRasterCalcMult(input,warped_layer,output,
-                                                    nodata_val=nodata_val,out_type=Qgis.Int32,
+                                                    nodata_val=nodata_val,out_type=Qgis.DataType.Int32,
                                                     context=context,feedback=feedback)
         else:
             assert(False)
@@ -494,7 +497,7 @@ class WeightingByIntervals(WeightingIntervalsAlgorithm):
         reclassed_layer = reclassed['OUTPUT']
         # WEIGHTING
         weighted = qgsTreatments.applyRasterCalcMult(input,reclassed_layer,output,
-                                                     nodata_val=nodata_val,out_type=Qgis.Float32,
+                                                     nodata_val=nodata_val,out_type=Qgis.DataType.Float32,
                                                      context=context,feedback=feedback)
         return { 'OUTPUT' : weighted }
    
@@ -576,7 +579,7 @@ class WeightingByDistance(WeightingIntervalsAlgorithm):
         nonull = qgsTreatments.applyRNull(reclassed_layer,1,reclassed_nonull,context=context,feedback=feedback)
         # WEIGHTING
         weighted = qgsTreatments.applyRasterCalcMult(input,nonull,output,
-                                                     nodata_val=nodata_val,out_type=Qgis.Float32,
+                                                     nodata_val=nodata_val,out_type=Qgis.DataType.Float32,
                                                      context=context,feedback=feedback)
         return { 'OUTPUT' : weighted }
    

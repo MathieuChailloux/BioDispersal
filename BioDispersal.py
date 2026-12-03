@@ -27,8 +27,7 @@ import sys
 import inspect
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, qVersion, QCoreApplication
-from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+from qgis.PyQt.QtGui import QIcon, QAction
 
 # Initialize Qt resources from file resources.py
 from .resources import *

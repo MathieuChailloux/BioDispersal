@@ -58,7 +58,10 @@ from qgis.core import (Qgis,
                        QgsFeatureSink)
 
 import processing
-from processing.algs.gdal.rasterize import rasterize
+try:
+    from processing.algs.gdal.rasterize import rasterize  # Qgis 4.x
+except ImportError:
+    from gdalprovider.rasterize import rasterize  # QGIS 4.4+
 
 from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
 from .patch_algs import ExtractPatchesR
@@ -98,7 +101,7 @@ class ExtractPatchesV(QualifAlgorithm):
                 self.FIELD,
                 description=self.tr('Field'),
                 defaultValue=None,
-                type=QgsProcessingParameterField.Numeric,
+                type=Qgis.ProcessingFieldParameterDataType.Numeric,
                 parentLayerParameterName=self.INPUT,
                 optional=True))
         self.addParameter(
@@ -110,13 +113,13 @@ class ExtractPatchesV(QualifAlgorithm):
             QgsProcessingParameterNumber (
                 self.SURFACE,
                 description=self.tr('Patch minimum surface (square meters)'),
-                type=QgsProcessingParameterNumber.Double,
+                type=Qgis.ProcessingNumberParameterType.Double,
                 optional=True))
         self.addParameter(
             QgsProcessingParameterNumber (
                 self.DILAT,
                 description=self.tr('Expansion erosion buffer value'),
-                type=QgsProcessingParameterNumber.Integer,
+                type=Qgis.ProcessingNumberParameterType.Integer,
                 optional=True))
         self.addParameter(
             QgsProcessingParameterVectorDestination(
@@ -203,7 +206,7 @@ class ExtractPatchesRV(QualifAlgorithm):
             QgsProcessingParameterNumber (
                 self.SURFACE,
                 description=self.tr('Patch minimum surface (square meters)'),
-                type=QgsProcessingParameterNumber.Double,
+                type=Qgis.ProcessingNumberParameterType.Double,
                 optional=True))
         self.addParameter(
             QgsProcessingParameterVectorDestination(
@@ -484,7 +487,7 @@ class ReachableSurface(QualifAlgVR):
             QgsProcessingParameterNumber (
                 self.BUFFER,
                 description=self.tr('Euffer value'),
-                type=QgsProcessingParameterNumber.Integer,
+                type=Qgis.ProcessingNumberParameterType.Integer,
                 defaultValue=100))
         self.addParameter(
             QgsProcessingParameterBoolean(
@@ -849,7 +852,7 @@ class AgregateCriterias(ClassifySymbology):
             QgsProcessingParameterMultipleLayers(
                 self.INPUTS,
                 description=self.tr('Input layers'),
-                layerType=QgsProcessing.TypeVector))
+                layerType=Qgis.ProcessingSourceType.Vector))
         self.addParameter(
             QgsProcessingParameterString(
                 self.PREFIX,

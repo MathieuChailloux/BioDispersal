@@ -56,7 +56,10 @@ from qgis.core import (Qgis,
                        QgsFeatureSink)
 
 import processing
-from processing.algs.gdal.rasterize import rasterize
+try:
+    from processing.algs.gdal.rasterize import rasterize  # Qgis 4.x
+except ImportError:
+    from gdalprovider.rasterize import rasterize  # QGIS 4.4+
 
 from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
 
@@ -151,7 +154,7 @@ class RasterSelectionByValue(AuxAlgorithm):
                 self.VALUE,
                 description=self.tr('Value'),
                 defaultValue=0.0,
-                type=QgsProcessingParameterNumber.Double))
+                type=Qgis.ProcessingNumberParameterType.Double))
         self.addParameter(
             QgsProcessingParameterRasterDestination(
                 self.OUTPUT,
@@ -227,7 +230,7 @@ class RasterizeFixAllTouch(AuxAlgorithm,rasterize):
 # Extent can be given through 'extent_path'. If not, it is extracted from input layer.
 # Output raster layer is loaded in QGIS if 'load_flag' is True.
 def applyRasterizationFixAllTouch(in_path,out_path,extent,resolution,
-                   field=None,burn_val=None,out_type=Qgis.Float32,
+                   field=None,burn_val=None,out_type=Qgis.DataType.Float32,
                    nodata_val=qgsTreatments.nodata_val,all_touch=False,overwrite=False,
                    context=None,feedback=None):
     #TYPES = ['Byte', 'Int16', 'UInt16', 'UInt32', 'Int32', 'Float32', 'Float64', 'CInt16', 'CInt32', 'CFloat32', 'CFloat64']
@@ -282,7 +285,7 @@ class ChangeNoDataVal(AuxAlgorithm):
             QgsProcessingParameterNumber (
                 self.NODATA_VAL,
                 description=self.tr('New NoData value'),
-                type=QgsProcessingParameterNumber.Double))
+                type=Qgis.ProcessingNumberParameterType.Double))
         self.addParameter(
             QgsProcessingParameterRasterDestination(
                 self.OUTPUT,

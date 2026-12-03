@@ -56,7 +56,10 @@ from qgis.core import (Qgis,
                        QgsProcessingParameterFile)
 
 import processing
-from processing.algs.gdal.rasterize import rasterize
+try:
+    from processing.algs.gdal.rasterize import rasterize  # Qgis 4.x
+except ImportError:
+    from gdalprovider.rasterize import rasterize  # QGIS 4.4+
 
 from ..qgis_lib_mc import utils, qgsUtils, qgsTreatments, feedbacks, styles
 
@@ -96,7 +99,7 @@ class ExportPatchesToCircuitscape(CircuitscapeAlgorithm):
                 self.INPUT,
                 description=self.tr('Input patch layer')))
         self.addParameter(QgsProcessingParameterNumber(
-            self.CLASS, "Choose Landscape Class", type=QgsProcessingParameterNumber.Integer,
+            self.CLASS, "Choose Landscape Class", type=Qgis.ProcessingNumberParameterType.Integer,
             defaultValue=None,optional=True))
         self.addParameter(
             ASCIIOutput(
@@ -231,12 +234,12 @@ class RandomStartPointsCircuitscape(CircuitscapeAlgorithm):
             QgsProcessingParameterNumber (
                 self.NB_POINTS,
                 description=self.tr('Number of points'),
-                type=QgsProcessingParameterNumber.Integer))
+                type=Qgis.ProcessingNumberParameterType.Integer))
         self.addParameter(
             QgsProcessingParameterNumber (
                 self.NB_LAUNCHES,
                 description=self.tr('Number of launches'),
-                type=QgsProcessingParameterNumber.Integer,
+                type=Qgis.ProcessingNumberParameterType.Integer,
                 defaultValue=self.DEFAULT_NB_LAUNCHES))
         self.addParameter(
             QgsProcessingParameterFolderDestination (
@@ -285,7 +288,7 @@ class RandomStartPointsCircuitscape(CircuitscapeAlgorithm):
             points_tif = basepath + "_start.tif"
             qgsUtils.removeRaster(points_tif)
             qgsTreatments.applyRasterization(points_vector,points_tif,extent,resolution,
-                field='cat',out_type=Qgis.Int16,nodata_val=-9999,
+                field='cat',out_type=Qgis.DataType.Int16,nodata_val=-9999,
                 context=context,feedback=step_feedback)
             #qgsUtils.loadRasterLayer(points_tif,loadProject=True)
             step_feedback.setCurrentStep(4*i+2)
@@ -344,7 +347,7 @@ class AggregateCirctuitscapeCurrentMaps(CircuitscapeAlgorithm):
             QgsProcessingParameterMultipleLayers(
                 self.INPUT_LAYERS,
                 description=self.tr('Input layers'),
-                layerType=QgsProcessing.TypeRaster))
+                layerType=Qgis.ProcessingSourceType.Raster))
         self.addParameter(
             QgsProcessingParameterRasterDestination(
                 self.OUTPUT,
@@ -396,7 +399,7 @@ class AggregateCirctuitscapeResults(CircuitscapeAlgorithm):
             QgsProcessingParameterFile(
                 self.RESULTS_DIR,
                 description=self.tr('Results directory'),
-                behavior=QgsProcessingParameterFile.Folder))
+                behavior=Qgis.ProcessingFileParameterBehavior.Folder))
         self.addParameter(
             QgsProcessingParameterRasterDestination(
                 self.AGGR_CURR,

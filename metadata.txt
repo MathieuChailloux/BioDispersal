@@ -8,14 +8,15 @@
 
 [general]
 name=BioDispersal
-qgisMinimumVersion=3.4
+qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
+supportsQt6=True
 description=Computes dispersal areas based on landscape permeability
-version=2.0.0
+version=1.3.2
 author=Mathieu Chailloux
 email=mathieu@chailloux.org
 
-about=NEW: Video tutorials available !</br></br>BioDispersal is a QGIS 3 plugin computing potential dispersal areas based on landscape permeability in order to model ecological continuities. It defines a procedure easing data preparation and performing effective dispersal computation. For each subnetwork (for instance grasslands, wetlands, a specific species) :
+about=NEW: Video tutorials available !</br></br>BioDispersal is a Qgis 4 plugin computing potential dispersal areas based on landscape permeability in order to model ecological continuities. It defines a procedure easing data preparation and performing effective dispersal computation. For each subnetwork (for instance grasslands, wetlands, a specific species) :
  - input data is selected, classified and rasterized according to specified extent and resolution
  - rasterized layers are merged
  - friction coefficients are assigned to merged layer classes
@@ -48,7 +49,6 @@ changelog=BioDispersal changelog:
     1.2.2 : - Add patch qualification algorithms
     1.3	  : - Fix merge issue #29
     1.3.1 : - Fix issue ##43
-    2.0.0 : - Migration to QGIS4
 
 
 # Tags are comma separated with spaces allowed
